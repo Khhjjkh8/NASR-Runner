@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nasr Runner</title>
+<style>
+body { margin:0; font-family: Arial, sans-serif; background:#1a202c; color:white; text-align:center; }
+.screen { display:none; }
+.screen.active { display:block; }
+button { padding:10px 20px; margin:5px; font-size:16px; border:none; border-radius:5px; background:#4CAF50; color:white; cursor:pointer; }
+#track { width:90%; height:150px; background:#333; margin:20px auto; border-radius:10px; position:relative; }
+#runner { width:50px; height:50px; background:red; border-radius:50%; position:absolute; top:50%; transform:translateY(-50%); left:0; }
+#finish-line { width:10px; height:100%; background:white; position:absolute; right:0; top:0; }
+</style>
+</head>
+<body>
+
+<div id="menu-screen" class="screen active">
+<h1>Nasr Runner</h1>
+<p>لعبة ألعاب القوى الاحترافية</p>
+<button onclick="startGame()">ابدأ اللعب</button>
+<button onclick="showLeaderboard()">ترتيب العدائين</button>
+</div>
+
+<div id="game-screen" class="screen">
+<h2 id="competition-name">عدو 100 متر</h2>
+<div id="track">
+<div id="runner"></div>
+<div id="finish-line"></div>
+</div>
+<div id="timer">الوقت: 0.00s</div>
+<div id="distance">المسافة: 0m</div>
+<button onclick="handleTap()">اجري!</button>
+</div>
+
+<div id="results-screen" class="screen">
+<h2>نتائج السباق</h2>
+<ul id="results-list"></ul>
+<button onclick="showMenu()">القائمة الرئيسية</button>
+<button onclick="startGame()">إعادة اللعب</button>
+</div>
+
+<div id="leaderboard-screen" class="screen">
+<h2>ترتيب العدائين</h2>
+<ul id="leaderboard-list"></ul>
+<button onclick="showMenu()">القائمة الرئيسية</button>
+</div>
+
+<script>
+let menuScreen=document.getElementById("menu-screen");
+let gameScreen=document.getElementById("game-screen");
+let resultsScreen=document.getElementById("results-screen");
+let leaderboardScreen=document.getElementById("leaderboard-screen");
+let runner=document.getElementById("runner");
+let timerDisplay=document.getElementById("timer");
+let distanceDisplay=document.getElementById("distance");
+let resultsList=document.getElementById("results-list");
+let leaderboardList=document.getElementById("leaderboard-list");
+let gameTime=0,playerPosition=0,isRunning=false,gameInterval;
+let competitionDistance=100;
+let leaderboardData=[
+{name:"أوسين بولت",time:9.58,country:"🇯🇲"},
+{name:"تايسون جاي",time:9.69,country:"🇺🇸"}
+];
+
+function showScreen(s){[menuScreen,gameScreen,resultsScreen,leaderboardScreen].forEach(sc=>sc.classList.remove("active"));s.classList.add("active");}
+function startGame(){showScreen(gameScreen);gameTime=0;playerPosition=0;runner.style.left="0%";timerDisplay.textContent="الوقت: 0.00s";distanceDisplay.textContent="المسافة: 0m";isRunning=true;gameInterval=setInterval(gameLoop,100);}
+function gameLoop(){if(!isRunning)return;gameTime+=0.1;playerPosition+=1.5;timerDisplay.textContent=`الوقت: ${gameTime.toFixed(2)}s`;distanceDisplay.textContent=`المسافة: ${playerPosition.toFixed(0)}m`;runner.style.left=`${Math.min((playerPosition/competitionDistance)*100,95)}%`;if(playerPosition>=competitionDistance){finishGame();}}
+function handleTap(){if(isRunning)playerPosition+=5;}
+function finishGame(){isRunning=false;clearInterval(gameInterval);showScreen(resultsScreen);displayResults();updateLeaderboard(gameTime);}
+function displayResults(){resultsList.innerHTML="";let playerTime=gameTime.toFixed(2);let playerResult={name:"أنت",time:parseFloat(playerTime),country:""};let others=[{name:"منافس",time:playerResult.time+Math.random(),country:""}];let all=[playerResult,...others];all.sort((a,b)=>a.time-b.time);all.forEach((r,i)=>{let li=document.createElement("li");li.textContent=`${i+1}. ${r.name} ${r.time.toFixed(2)}s`;resultsList.appendChild(li);});}
+function updateLeaderboard(t){leaderboardData.push({name:"لاعب جديد",time:parseFloat(t.toFixed(2)),country:""});leaderboardData.sort((a,b)=>a.time-b.time);leaderboardData=leaderboardData.slice(0,10);}
+function showLeaderboard(){showScreen(leaderboardScreen);leaderboardList.innerHTML="";leaderboardData.forEach((r,i)=>{let li=document.createElement("li");li.textContent=`${i+1}. ${r.name} ${r.time.toFixed(2)}s`;leaderboardList.appendChild(li);});}
+function showMenu(){showScreen(menuScreen);}
+</script>
+
+</body>
+</html>
